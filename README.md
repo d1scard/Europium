@@ -134,7 +134,20 @@ or a kanban board. Drag a card to another column and its note is updated.
 
 ## 📦 Install
 
-There are no ready-made downloads yet, but building takes one command.
+Get the latest version from the [releases page](https://github.com/d1scard/Europium/releases/latest).
+
+**Linux:** download the `.AppImage`, then make it executable and open it:
+
+```sh
+chmod +x Europium-*.AppImage
+./Europium-*.AppImage
+```
+
+**Windows:** download the Windows `.zip`, extract it, and open `Europium.exe`. If
+Windows says it protected your PC, choose **More info**, then **Run anyway**: the
+app isn't signed.
+
+### Build it yourself
 
 You need [Rust](https://rustup.rs) 1.96 or newer, and on Linux the ALSA headers
 for the audio recorder:
