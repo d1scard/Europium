@@ -5,7 +5,7 @@
 ### 10 December 2026
 
 - Emoji show in color, and each is one character when moving the cursor and deleting.
-- A first version for Windows.
+- Ready-made downloads for Linux and Windows.
 - Europium is free software under the GNU GPL, version 3.
 - The interface is in English only for now. Dates follow your language.
 - Offline mode: a button in the bottom right corner stops Europium from loading anything from the web.
