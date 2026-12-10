@@ -1,0 +1,76 @@
+name: AppImage
+
+# By hand, or for a version tag, which also drafts a release with it.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # An old system, so that it runs on newer ones.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag is the version
+        if: github.ref_type == 'tag'
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - name: Install what it needs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libasound2-dev pkg-config xvfb xdotool imagemagick mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 fontconfig fonts-dejavu-core desktop-file-utils
+          rustup toolchain install 1.99.1 --profile minimal
+          rustup default 1.99.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.ref_type != 'tag'
+        with:
+          path: |
+            ~/.cargo/registry
+            target/release
+          key: appimage-${{ hashFiles('Cargo.lock') }}
+      - name: Build
+        env:
+          CARGO_PROFILE_RELEASE_STRIP: "true"
+        run: cargo build --release --locked
+      - name: Make the AppImage
+        run: |
+          desktop-file-validate packaging/europium.desktop
+          ./packaging/appimage.sh
+      - name: Try it
+        run: ./packaging/try.sh target/appimage/Europium-*.AppImage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AppImage
+          path: |
+            target/appimage/*.AppImage
+            target/appimage/*.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: try
+          path: target/appimage/try*
+          if-no-files-found: ignore
+
+  windows:
+    if: github.ref_type == 'tag'
+    uses: ./.github/workflows/windows.yml
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [build, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Draft a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n AppImage -n Windows
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --verify-tag --title "Europium ${GITHUB_REF_NAME#v}" */Europium-*

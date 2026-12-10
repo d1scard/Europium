@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Europium
+GenericName=Note Editor
+Comment=A fast, native knowledge base for Markdown notes
+Exec=europium %f
+Icon=europium
+Terminal=false
+Categories=Office;
+Keywords=notes;markdown;wiki;vault;
+MimeType=text/markdown;
+StartupWMClass=europium

@@ -1,0 +1,5 @@
+# The same on every system: these are built into the program.
+* text=auto eol=lf
+*.ttf binary
+*.png binary
+*.ico binary

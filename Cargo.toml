@@ -1,0 +1,58 @@
+[package]
+name = "europium"
+version = "0.1.0"
+edition = "2024"
+description = "A fast, native knowledge base for Markdown notes"
+license = "GPL-3.0-only"
+repository = "https://github.com/d1scard/Europium"
+publish = false
+
+[dependencies]
+eframe = { version = "0.38.0", features = ["persistence"] }
+egui = "0.38.0"
+egui_extras = { version = "0.38.0", features = ["all_loaders"] }
+hayro = "0.9"
+cpal = "0.17"
+ureq = "3"
+regex = "1"
+arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+jiff = "1"
+krilla = "0.8.2"
+notify = "9.0.0"
+pulldown-cmark = "0.13.6"
+rfd = "0.18.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+skrifa = "0.42"
+# The version egui has.
+harfrust = "0.15"
+unicode-segmentation = "1"
+sys-locale = "0.3"
+trash = "5.4.0"
+unicode-normalization = "0.1.26"
+walkdir = "2.5.1"
+spellbook = "0.4.2"
+serde_yaml_ng = "0.10.0"
+fancy-regex = "0.21"
+# Web pages (with reader mode off): HTML and CSS, without scripts.
+blitz-dom = { version = "=0.3.0-beta.7", default-features = false, features = ["svg", "woff", "system-fonts", "text-transform-icu", "floats", "scrollbars"] }
+blitz-html = "=0.3.0-beta.7"
+blitz-paint = { version = "=0.3.0-beta.7", features = ["scrollbars"] }
+blitz-traits = "=0.3.0-beta.7"
+anyrender = "0.16"
+anyrender_vello_cpu = { version = "0.20", default-features = false, features = ["multithreading"] }
+cursor-icon = "1"
+# Not used here: its feature has to match the one egui turns on.
+fontique = { version = "0.14", features = ["fontconfig-dlopen"] }
+data-url = "0.3"
+keyboard-types = "0.8"
+rodio = { version = "0.22", default-features = false, features = ["flac", "mp3", "mp4", "playback", "vorbis", "wav"] }
+
+# The icon of the program on Windows.
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[dev-dependencies]
+egui_kittest = { version = "0.38", features = ["wgpu", "snapshot", "eframe"] }
+tempfile = "3.27.0"

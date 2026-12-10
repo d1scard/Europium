@@ -1,0 +1,73 @@
+name: Windows
+
+# By hand, or as part of a release.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Needs nothing else installed.
+      RUSTFLAGS: -C target-feature=+crt-static
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal
+          rustup default 1.99.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.ref_type != 'tag'
+        with:
+          path: |
+            ~/.cargo/registry
+            target/release
+            target/debug
+          key: windows-${{ hashFiles('Cargo.lock') }}
+      - name: Build
+        env:
+          CARGO_PROFILE_RELEASE_STRIP: "true"
+        run: cargo build --release --locked
+      - name: Make the zip
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          out=target/windows/Europium
+          mkdir -p "$out"
+          cp target/release/europium.exe "$out/Europium.exe"
+          cp LICENSE "$out/LICENSE.txt"
+          cp THIRD-PARTY.md "$out/"
+          mkdir -p "$out/assets/emoji" "$out/assets/dict"
+          cp assets/emoji/LICENSE "$out/assets/emoji/"
+          cp assets/dict/LICENSE-en_US "$out/assets/dict/"
+          python packaging/licenses.py x86_64-pc-windows-msvc > "$out/RUST-LICENSES.txt"
+          cd target/windows
+          7z a -tzip "Europium-$version-Windows-x86_64.zip" Europium
+          sha256sum Europium-*.zip | tee "Europium-$version-Windows-x86_64.zip.sha256"
+      - name: Try it
+        shell: pwsh
+        run: ./packaging/try.ps1 target/windows/Europium/Europium.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Windows
+          path: |
+            target/windows/*.zip
+            target/windows/*.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: try-windows
+          path: target/windows/try*
+          if-no-files-found: ignore
+      - name: Test
+        run: cargo test --locked --no-fail-fast
